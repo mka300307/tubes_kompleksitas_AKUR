@@ -103,41 +103,41 @@ function versiRekursif(data) {
 }
 
 
+=====================================================================
+MEMBUAT DATA PRODUK E-COMMERCE
+Setiap produk memiliki nama dan harga
+=====================================================================
+
+Ray
+function buatData(n) {
+  const data = new Array(n);
+
+  for (let i = 0; i < n; i++) {
+    data[i] = {
+      nama: "Produk-" + (i + 1),
+      harga: Math.floor(Math.random() * 990000) + 10000
+    };
+  }
+
+  return data;
+}
+
+
 // =====================================================================
-// MEMBUAT DATA PRODUK E-COMMERCE
-// Setiap produk memiliki nama dan harga
+// UKURAN MASUKAN YANG DIUJI
+// Jumlah produk yang akan diurutkan pada setiap percobaan
 // =====================================================================
 
-//Ray
-// function buatData(n) {
-//   const data = new Array(n);
-
-//   for (let i = 0; i < n; i++) {
-//     data[i] = {
-//       nama: "Produk-" + (i + 1),
-//       harga: Math.floor(Math.random() * 990000) + 10000
-//     };
-//   }
-
-//   return data;
-// }
+const UKURAN_N = [
+  1000,
+  5000,
+  10000,
+  50000,
+  100000,
+  500000,
+  1000000
+];
 
 
-// // =====================================================================
-// // UKURAN MASUKAN YANG DIUJI
-// // Jumlah produk yang akan diurutkan pada setiap percobaan
-// // =====================================================================
-
-// const UKURAN_N = [
-//   1000,
-//   5000,
-//   10000,
-//   50000,
-//   100000,
-//   500000,
-//   1000000
-// ];
-
-
-// // Jumlah pengulangan setiap pengukuran
-// const ULANG = 5;
+// Jumlah pengulangan setiap pengukuran
+const ULANG = 5;

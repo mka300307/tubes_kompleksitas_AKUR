@@ -107,7 +107,6 @@ MEMBUAT DATA PRODUK E-COMMERCE
 Setiap produk memiliki nama dan harga
 =====================================================================
 
-Ray
 function buatData(n) {
   const data = new Array(n);
 

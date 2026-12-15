@@ -48,28 +48,27 @@ function merge(data, temp, kiri, tengah, kanan) {
 // =====================================================================
 
 
-// Ukas
-// function versiIteratif(data) {
-//   const n = data.length;
-//   const temp = new Array(n);
+function versiIteratif(data) {
+  const n = data.length;
+  const temp = new Array(n);
 
-//   // Ukuran subarray dimulai dari 1 dan terus digandakan
-//   for (let lebar = 1; lebar < n; lebar *= 2) {
+  // Ukuran subarray dimulai dari 1 dan terus digandakan
+  for (let lebar = 1; lebar < n; lebar *= 2) {
 
-//     for (let kiri = 0; kiri < n - lebar; kiri += 2 * lebar) {
-//       const tengah = kiri + lebar - 1;
-//       const kanan = Math.min(kiri + 2 * lebar - 1, n - 1);
+    for (let kiri = 0; kiri < n - lebar; kiri += 2 * lebar) {
+      const tengah = kiri + lebar - 1;
+      const kanan = Math.min(kiri + 2 * lebar - 1, n - 1);
 
-//       // Menggabungkan dua subarray
-//       merge(data, temp, kiri, tengah, kanan);
-//     }
+      // Menggabungkan dua subarray
+      merge(data, temp, kiri, tengah, kanan);
+    }
 
-//     // Mencegah overflow pada ukuran lebar
-//     if (lebar > Math.floor(n / 2)) break;
-//   }
+    // Mencegah overflow pada ukuran lebar
+    if (lebar > Math.floor(n / 2)) break;
+  }
 
-//   return data;
-// }
+  return data;
+}
 
 
 // =====================================================================

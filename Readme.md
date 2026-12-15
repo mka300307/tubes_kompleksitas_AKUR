@@ -184,19 +184,19 @@ Program akan menjalankan beberapa proses:
 
 Masukkan screenshot hasil pengurutan produk menggunakan algoritma Merge Sort Rekursif.
 
-![Hasil Merge Sort Rekursif](docs/hasil-rekursif.png)
+![Hasil Merge Sort Rekursif](docsGraphic/docs/hasil-rekursif.png)
 
 ### B. Hasil Pengurutan Iteratif
 
 Masukkan screenshot hasil pengurutan produk menggunakan algoritma Merge Sort Iteratif.
 
-![Hasil Merge Sort Iteratif](docs/hasil-iteratif.png)
+![Hasil Merge Sort Iteratif](docsGraphic/docs/hasil-iteratif.png)
 
 ### C. Validasi Hasil
 
 Masukkan screenshot yang menunjukkan hasil kedua algoritma sama dan berhasil mengurutkan produk.
 
-![Validasi Algoritma](docs/validasi.png)
+![Validasi Algoritma](docsGraphic/docs/validasi.png)
 
 ---
 
@@ -216,11 +216,13 @@ Average Time = Total Running Time / Jumlah Pengulangan
 
 | Jumlah Data (n) | Rekursif (ms) | Iteratif (ms) |
 |---:|---:|---:|
-| 1.000 | - | - |
-| 5.000 | - | - |
-| 10.000 | - | - |
-| 50.000 | - | - |
-| 100.000 | - | - |
+| 1000 | 0.1400 | 0.0600 |
+| 5000 | 0.5200 | 0.5400 |
+| 10000 | 1.1600 | 1.1000 |
+| 50000 | 6.7000 | 7.7400 |
+| 100000 | 13.3200 | 17.4600 |
+| 500000 | 176.9800 | 134.9600 |
+| 1000000 | 444.6800 | 300.4200 |
 
 *Keterangan: Nilai diisi berdasarkan hasil benchmark aktual.*
 
@@ -228,7 +230,7 @@ Average Time = Total Running Time / Jumlah Pengulangan
 
 Masukkan grafik hasil pengukuran dari Excel atau Google Sheets.
 
-![Grafik Running Time](docs/grafik-running-time.png)
+![Grafik Running Time](docsGraphic/docs/grafik-running-time.png)
 
 **Keterangan grafik:**
 - Sumbu X menunjukkan jumlah data yang diurutkan (n).

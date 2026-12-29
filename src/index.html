@@ -1,417 +1,1827 @@
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pengukur Running Time · Merge Sort · Tubes AKA</title>
-<style>
-:root{
-  /* Satu kolom: kontrol di atas, tabel dan grafik berdampingan, hasil siap salin di bawah */
-  --navy:#2b2a8f; --red:#c00000; --green:#1e9e6a; --ink:#1f1f2e; --muted:#5b5b75; --line:#dcdcee; --bg:#f4f4fb; --paper:#fff;
-  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "Courier New", monospace;
-  color-scheme: light;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
-main{max-width:1080px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:16px}
-header h1{margin:0 0 4px;font-size:24px;color:var(--navy)}
-header p{margin:0;color:var(--muted);max-width:70ch;line-height:1.5}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--navy);color:#fff}
-button.alt{background:#ececf8;color:var(--navy)}
-button:disabled{opacity:.6;cursor:wait}
-button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
-.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
-@media (max-width:800px){.grid{grid-template-columns:1fr}}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
-th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
-th{background:var(--navy);color:#fff;text-align:right}
-th:first-child,td:first-child{text-align:left}
-canvas{width:100%;height:340px;display:block}
-.legend{display:flex;gap:16px;font-size:13px;margin-top:6px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-pre{background:#1e1e3f;color:#e8e8ff;border-radius:10px;padding:12px;font-family:var(--mono);font-size:13px;overflow-x:auto;margin:8px 0 0;white-space:pre}
-.status{font-size:14px;color:var(--muted)}
-.note{font-size:13px;color:var(--muted);line-height:1.5}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-/* ===== PERBAIKAN TABEL HASIL BENCHMARK ===== */
+    <title>Video Game Sales Dashboard</title>
 
-.table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-}
+    <!-- PapaParse untuk membaca CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
-#tbl {
-    width: 100%;
-    min-width: 400px;
-    table-layout: fixed;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-    font-size: 13px;
-}
+    <style>
 
-/* Pembagian lebar kolom */
-#tbl col:nth-child(1) {
-    width: 25%;
-}
-
-#tbl col:nth-child(2),
-#tbl col:nth-child(3) {
-    width: 37.5%;
-}
-
-/* Header dan isi tabel */
-#tbl th,
-#tbl td {
-    box-sizing: border-box;
-    padding: 10px 8px;
-    border-bottom: 1px solid var(--line);
-    vertical-align: middle;
-}
-
-/* Header */
-#tbl th {
-    background: var(--navy);
-    color: #fff;
-    text-align: center;
-    white-space: nowrap;
-}
-
-/* Kolom pertama */
-#tbl th:first-child,
-#tbl td:first-child {
-    text-align: left;
-}
-
-/* Kolom angka */
-#tbl th:nth-child(2),
-#tbl th:nth-child(3),
-#tbl td:nth-child(2),
-#tbl td:nth-child(3) {
-    text-align: right;
-}
-
-/* Baris tabel */
-#tbl tbody tr:nth-child(even) {
-    background: #f8f8fd;
-}
-
-#tbl tbody tr:hover {
-    background: #eeeeff;
-}
-
-#tbl tbody tr:last-child td {
-    border-bottom: none;
-}
-
-@media(max-width:480px) {
-  .benchmark-summary {
-    grid-template-columns: 1fr;
-  }
-}
-
-</style>
-</head>
-<body>
-<main>
-  <header>
-    <h1>Pengukur Running Time: Merge Sort Iteratif vs Rekursif</h1>
-    <p>
-      Pengujian performa algoritma Merge Sort Iteratif (Bottom-Up)
-      dan Merge Sort Rekursif (Top-Down) untuk mengurutkan produk
-      e-commerce berdasarkan harga, dari termurah hingga termahal.
-    </p>
-  </header>
-
-  <section class="box">
-    <div class="row">
-      <button id="run" type="button">Jalankan pengukuran</button>
-      <button id="copy" class="alt" type="button" disabled>Salin tabel (Markdown)</button>
-      <span class="status" id="status" role="status">
-        Algoritma: Merge Sort Iteratif dan Rekursif (O(n log n)).
-      </span>
-    </div>
-    <p class="note">
-      Pengukuran hanya menghitung proses pengurutan menggunakan
-      <code>performance.now()</code>. Setiap ukuran data diuji sebanyak
-      beberapa pengulangan dan hasilnya dirata-rata. Kedua algoritma
-      menggunakan data produk yang sama, tetapi setiap pengulangan
-      mendapatkan salinan data yang belum terurut agar perbandingan adil.
-    </p>
-  </section>
-
-  <section class="grid">
-    <div class="box">
-      <table id="tbl">
-        <thead>
-          <tr>
-            <th>n</th>
-            <th>Iteratif (ms)</th>
-            <th>Rekursif (ms)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colspan="3" style="text-align:left;color:var(--muted)">
-              Belum ada hasil. Klik Jalankan pengukuran.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="box">
-      <canvas id="cv" aria-label="Grafik perbandingan running time Merge Sort Iteratif dan Rekursif"></canvas>
-      <div class="legend">
-        <span style="--c:#2b2a8f">Iteratif</span>
-        <span style="--c:#c00000">Rekursif</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="box">
-    <b>Tabel Hasil Running Time untuk README (Bagian 7)</b>
-    <pre id="md">| n (jumlah produk) | Iteratif (ms) | Rekursif (ms) |
-|---|---|---|</pre>
-  </section>
-</main>
-
-<script src="algoritma.js"></script>
-<script>
-(() => {
-  "use strict";
-
-  const $ = id => document.getElementById(id);
-  let hasil = [];
-
-  // Mengukur waktu pengurutan dengan data yang belum terurut
-  function ukur(fn, data) {
-    let total = 0;
-
-    for (let k = 0; k < ULANG; k++) {
-      // Salinan data dibuat sebelum timer dimulai
-      const salinan = data.map(produk => ({ ...produk }));
-
-      const t0 = performance.now();
-      fn(salinan);
-      total += performance.now() - t0;
-    }
-
-    return total / ULANG;
-  }
-
-  // Menggambar grafik perbandingan running time
-  function gambar() {
-    const cv = $("cv");
-    const dpr = window.devicePixelRatio || 1;
-
-    cv.width = cv.clientWidth * dpr;
-    cv.height = cv.clientHeight * dpr;
-
-    const c = cv.getContext("2d");
-    c.scale(dpr, dpr);
-
-    const W = cv.clientWidth;
-    const H = cv.clientHeight;
-    const L = 64, R = 16, Tp = 16, B = 44;
-
-    c.clearRect(0, 0, W, H);
-
-    if (!hasil.length) return;
-
-    const maxN = Math.max(...hasil.map(h => h.n));
-    const maxT = Math.max(...hasil.flatMap(h => [h.it, h.rek])) * 1.1 || 1;
-
-    const X = n => L + (n / maxN) * (W - L - R);
-    const Y = t => H - B - (t / maxT) * (H - B - Tp);
-
-    c.strokeStyle = "#e2e2ee";
-    c.fillStyle = "#5b5b75";
-    c.font = "12px system-ui";
-    c.lineWidth = 1;
-
-    for (let i = 0; i <= 4; i++) {
-      const t = maxT * i / 4;
-      const y = Y(t);
-
-      c.beginPath();
-      c.moveTo(L, y);
-      c.lineTo(W - R, y);
-      c.stroke();
-
-      c.textAlign = "right";
-      c.fillText(t.toFixed(t < 1 ? 3 : 1) + " ms", L - 6, y + 4);
-    }
-
-    c.textAlign = "center";
-
-    let lastX = -1e9;
-
-    hasil.forEach(h => {
-      const x = X(h.n);
-
-      if (x - lastX < 34) return;
-
-      lastX = x;
-
-      c.fillText(
-        h.n >= 1000 ? (h.n / 1000) + "k" : h.n,
-        x,
-        H - B + 18
-      );
-    });
-
-    c.fillText(
-      "n (jumlah produk)",
-      L + (W - L - R) / 2,
-      H - 6
-    );
-
-    [["it", "#2b2a8f"], ["rek", "#c00000"]].forEach(([k, col]) => {
-      c.strokeStyle = col;
-      c.fillStyle = col;
-      c.lineWidth = 2.5;
-      c.beginPath();
-
-      hasil.forEach((h, i) => {
-        (i ? c.lineTo : c.moveTo).call(c, X(h.n), Y(h[k]));
-      });
-
-      c.stroke();
-
-      hasil.forEach(h => {
-        c.beginPath();
-        c.arc(X(h.n), Y(h[k]), 3.5, 0, 7);
-        c.fill();
-      });
-    });
-  }
-
-  // Menampilkan tabel dan memperbarui grafik
-  function tampil() {
-    const tb = $("tbl").querySelector("tbody");
-    tb.textContent = "";
-
-    hasil.forEach(h => {
-      const tr = document.createElement("tr");
-
-      [
-        h.n.toLocaleString("id-ID"),
-        h.it.toFixed(4),
-        h.rek.toFixed(4)
-      ].forEach(v => {
-        const td = document.createElement("td");
-        td.textContent = v;
-        tr.appendChild(td);
-      });
-
-      tb.appendChild(tr);
-    });
-
-    $("md").textContent =
-      "| n (jumlah produk) | Iteratif (ms) | Rekursif (ms) |\n" +
-      "|---|---|---|\n" +
-      hasil.map(h =>
-        `| ${h.n} | ${h.it.toFixed(4)} | ${h.rek.toFixed(4)} |`
-      ).join("\n");
-
-    gambar();
-  }
-
-  // Menjalankan seluruh pengujian
-  $("run").onclick = async () => {
-    $("run").disabled = true;
-    $("copy").disabled = true;
-    hasil = [];
-
-    $("status").textContent = "Mempersiapkan pengujian Merge Sort...";
-
-    for (const n of UKURAN_N) {
-      $("status").textContent =
-        `Mengukur ${n.toLocaleString("id-ID")} produk...`;
-
-      // Memberi kesempatan browser memperbarui status
-      await new Promise(r => setTimeout(r, 30));
-
-      const data = buatData(n);
-
-      // Validasi hasil kedua algoritma dengan salinan terpisah
-      const dataIteratif = data.map(produk => ({ ...produk }));
-      const dataRekursif = data.map(produk => ({ ...produk }));
-
-      try {
-        versiIteratif(dataIteratif);
-        versiRekursif(dataRekursif);
-
-        const hasilSama = dataIteratif.every((produk, i) =>
-          produk.harga === dataRekursif[i].harga &&
-          produk.nama === dataRekursif[i].nama
-        );
-
-        const sudahTerurut = dataIteratif.every((produk, i, arr) =>
-          i === 0 || arr[i - 1].harga <= produk.harga
-        );
-
-        if (!hasilSama || !sudahTerurut) {
-          $("status").textContent =
-            `Validasi gagal pada n = ${n.toLocaleString("id-ID")}. Periksa algoritma.`;
-
-          $("run").disabled = false;
-          return;
+        :root {
+            --navy: #102a56;
+            --blue: #1d4ed8;
+            --gold: #d4af37;
+            --bg: #f4f6fb;
+            --white: #ffffff;
+            --ink: #1e293b;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --green: #15803d;
+            --red: #dc2626;
         }
 
-        // Mengukur waktu kedua algoritma secara terpisah
-        const waktuIteratif = ukur(versiIteratif, data);
-        const waktuRekursif = ukur(versiRekursif, data);
+        * {
+            box-sizing: border-box;
+        }
 
-        hasil.push({
-          n,
-          it: waktuIteratif,
-          rek: waktuRekursif
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: var(--navy);
+            color: white;
+            padding: 25px 30px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 25px;
+        }
+
+        header p {
+            margin: 0;
+            color: #dbeafe;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: auto;
+            padding: 25px 18px 50px;
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            margin: 0 0 17px;
+            font-size: 18px;
+            color: var(--navy);
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 17px;
+        }
+
+        .stat small {
+            color: var(--muted);
+        }
+
+        .stat h3 {
+            margin: 9px 0 0;
+            font-size: 25px;
+            color: var(--navy);
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            background: var(--navy);
+            color: white;
+            padding: 12px 17px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: .9;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        button.gold {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        button.light {
+            background: #eaf0fa;
+            color: var(--navy);
+        }
+
+        .algorithm-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .algorithm {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .algorithm strong {
+            color: var(--navy);
+        }
+
+        .algorithm p {
+            margin-bottom: 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .metric {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 9px;
+        }
+
+        .metric small {
+            color: var(--muted);
+        }
+
+        .metric h3 {
+            margin: 8px 0 0;
+            font-size: 20px;
+            color: var(--navy);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+        }
+
+        th {
+            background: var(--navy);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tr:hover {
+            background: #eef3fb;
+        }
+
+        .sales {
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .scenario-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .scenario-buttons button.active {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 350px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .status {
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .success {
+            color: var(--green);
+        }
+
+        .error {
+            color: var(--red);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #eaf0fa;
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px;
+            font-size: 12px;
+        }
+
+        @media(max-width: 800px) {
+            .stats,
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .algorithm-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .stats,
+            .metrics {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            header {
+                padding: 22px 17px;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>Video Game Sales Dashboard</h1>
+    <p>Game Sales Analysis & Sorting Performance</p>
+</header>
+
+
+<main>
+
+    <!-- ========================================== -->
+    <!-- DATASET -->
+    <!-- ========================================== -->
+
+    <section class="card">
+
+        <h2>Dataset Management</h2>
+
+        <p class="muted">
+            Import dataset Video Game Sales dari Kaggle
+            dalam format CSV untuk memulai analisis.
+        </p>
+
+        <div class="row">
+
+            <div class="field">
+                <label>Import CSV Dataset</label>
+                <input
+                    type="file"
+                    id="csvFile"
+                    accept=".csv"
+                >
+            </div>
+
+        </div>
+
+        <div class="status" id="datasetStatus">
+            Belum ada dataset yang dimuat.
+        </div>
+
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- STATISTIK DATASET -->
+    <!-- ========================================== -->
+
+    <section class="stats">
+
+        <div class="stat">
+            <small>Total Game</small>
+            <h3 id="totalGame">0</h3>
+        </div>
+
+        <div class="stat">
+            <small>Total Genre</small>
+            <h3 id="totalGenre">0</h3>
+        </div>
+
+        <div class="stat">
+            <small>Total Publisher</small>
+            <h3 id="totalPublisher">0</h3>
+        </div>
+
+        <div class="stat">
+            <small>Total Global Sales</small>
+            <h3 id="totalSales">0</h3>
+        </div>
+
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- SORTING DASHBOARD -->
+    <!-- ========================================== -->
+
+    <section class="card">
+
+        <h2>Game Sorting</h2>
+
+        <p class="muted">
+            Urutkan daftar game berdasarkan Global Sales
+            dari penjualan terbesar ke terkecil.
+        </p>
+
+        <div class="row">
+
+            <div class="field">
+
+                <label>Pilih Algoritma</label>
+
+                <select id="algorithmSelect">
+
+                    <option value="insertion">
+                        Insertion Sort (Iteratif)
+                    </option>
+
+                    <option value="merge">
+                        Merge Sort (Rekursif)
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label>Jumlah Data</label>
+
+                <select id="sortLimit">
+
+                    <option value="100">100 Game</option>
+                    <option value="500">500 Game</option>
+                    <option value="1000">1.000 Game</option>
+                    <option value="all">Semua Game</option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label>&nbsp;</label>
+
+                <button
+                    id="sortButton"
+                    onclick="runSorting()"
+                    disabled
+                >
+                    Urutkan Game
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="algorithm-info">
+
+            <div class="algorithm">
+
+                <strong>Insertion Sort</strong>
+
+                <span class="badge">Iteratif</span>
+
+                <p>
+                    Kompleksitas waktu O(n²).
+                    Efisien untuk data kecil dan hampir terurut.
+                </p>
+
+            </div>
+
+            <div class="algorithm">
+
+                <strong>Merge Sort</strong>
+
+                <span class="badge">Rekursif</span>
+
+                <p>
+                    Kompleksitas waktu O(n log n).
+                    Efisien untuk pengurutan data berukuran besar.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- HASIL METRIK -->
+
+        <div class="metrics">
+
+            <div class="metric">
+                <small>Algoritma</small>
+                <h3 id="resultAlgorithm">-</h3>
+            </div>
+
+            <div class="metric">
+                <small>Running Time</small>
+                <h3 id="resultTime">0 ms</h3>
+            </div>
+
+            <div class="metric">
+                <small>Perbandingan</small>
+                <h3 id="resultComparisons">0</h3>
+            </div>
+
+            <div class="metric">
+                <small>Jumlah Data</small>
+                <h3 id="resultCount">0</h3>
+            </div>
+
+        </div>
+
+
+        <h2 style="margin-top:25px;">
+            Hasil Pengurutan Game
+        </h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Game Name</th>
+                        <th>Genre</th>
+                        <th>Publisher</th>
+                        <th>Global Sales (Juta)</th>
+                    </tr>
+                </thead>
+
+                <tbody id="gameTable">
+
+                    <tr>
+                        <td colspan="5">
+                            Belum ada data.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="muted" id="tableInfo">
+            Hasil pengurutan akan ditampilkan di sini.
+        </p>
+
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- BENCHMARK -->
+    <!-- ========================================== -->
+
+    <section class="card">
+
+        <h2>Algorithm Performance Benchmark</h2>
+
+        <p class="muted">
+            Pengujian membandingkan performa Insertion Sort
+            dan Merge Sort menggunakan enam ukuran data
+            dan tiga skenario pengujian.
+        </p>
+
+
+        <div class="row">
+
+            <div class="field">
+
+                <label>Pengulangan Pengujian</label>
+
+                <input
+                    type="text"
+                    value="5 kali"
+                    disabled
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label>Ukuran Data</label>
+
+                <input
+                    type="text"
+                    value="100 - 1000"
+                    disabled
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label>&nbsp;</label>
+
+                <button
+                    id="benchmarkButton"
+                    class="gold"
+                    onclick="runBenchmark()"
+                    disabled
+                >
+                    Jalankan Benchmark
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="status" id="benchmarkStatus">
+            Import dataset terlebih dahulu untuk menjalankan benchmark.
+        </div>
+
+
+        <!-- PILIH SKENARIO -->
+
+        <h2 style="margin-top:25px;">
+            Running Time Comparison
+        </h2>
+
+        <div class="scenario-buttons">
+
+            <button
+                class="active"
+                data-scenario="nearlySorted"
+                onclick="selectScenario('nearlySorted', this)"
+            >
+                Hampir Terurut
+            </button>
+
+            <button
+                data-scenario="random"
+                onclick="selectScenario('random', this)"
+            >
+                Data Acak
+            </button>
+
+            <button
+                data-scenario="reversed"
+                onclick="selectScenario('reversed', this)"
+            >
+                Terurut Terbalik
+            </button>
+
+        </div>
+
+
+        <div class="chart-container">
+
+            <canvas id="benchmarkChart"></canvas>
+
+        </div>
+
+
+        <!-- TABEL BENCHMARK -->
+
+        <h2 style="margin-top:25px;">
+            Tabel Hasil Benchmark
+        </h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>n</th>
+                        <th>Scenario</th>
+                        <th>Insertion (ms)</th>
+                        <th>Merge (ms)</th>
+                        <th>Insertion Comparisons</th>
+                        <th>Merge Comparisons</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="benchmarkTable">
+
+                    <tr>
+                        <td colspan="6">
+                            Belum ada hasil pengujian.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="row" style="margin-top:15px;">
+
+            <button
+                class="light"
+                id="copyButton"
+                onclick="copyResults()"
+                disabled
+            >
+                Salin Hasil Benchmark
+            </button>
+
+            <button
+                class="light"
+                id="downloadButton"
+                onclick="downloadResults()"
+                disabled
+            >
+                Download CSV Hasil
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- ADR -->
+    <!-- ========================================== -->
+
+    <section class="card">
+
+        <h2>Architecture Decision Record</h2>
+
+        <span class="badge">ADR-001</span>
+
+        <h3>Keputusan Pemilihan Algoritma</h3>
+
+        <p class="muted">
+
+            Insertion Sort digunakan ketika publisher hanya
+            melakukan pembaruan kecil pada daftar game yang
+            sebelumnya sudah terurut. Algoritma ini memiliki
+            performa yang baik ketika data hampir terurut.
+
+        </p>
+
+        <p class="muted">
+
+            Merge Sort digunakan untuk mengurutkan ulang
+            dataset game berukuran besar dari awal karena
+            kompleksitas waktu O(n log n) lebih konsisten
+            dibandingkan Insertion Sort yang memiliki
+            kompleksitas O(n²) pada kasus rata-rata dan terburuk.
+
+        </p>
+
+    </section>
+
+</main>
+
+
+<footer>
+    Video Game Sales Dashboard | Algorithm Analysis Project
+</footer>
+
+
+<!-- ========================================== -->
+<!-- ALGORITMA -->
+<!-- ========================================== -->
+
+<script src="algoritma.js"></script>
+
+
+<script>
+
+"use strict";
+
+
+// ======================================================
+// VARIABEL GLOBAL
+// ======================================================
+
+const Sorting = window.VideoGameSorting;
+
+let gameData = [];
+
+let benchmarkResults = [];
+
+let currentScenario = "nearlySorted";
+
+
+// ======================================================
+// HELPER
+// ======================================================
+
+function formatNumber(number) {
+
+    return Number(number).toLocaleString("id-ID", {
+        maximumFractionDigits: 2
+    });
+
+}
+
+
+function formatTime(number) {
+
+    return number.toFixed(4);
+
+}
+
+
+function setStatus(id, message, type = "") {
+
+    const element = document.getElementById(id);
+
+    element.textContent = message;
+
+    element.className = "status " + type;
+
+}
+
+
+// ======================================================
+// IMPORT DATASET CSV
+// ======================================================
+
+document.getElementById("csvFile")
+.addEventListener("change", function(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    setStatus(
+        "datasetStatus",
+        "Sedang membaca dataset..."
+    );
+
+    Papa.parse(file, {
+
+        header: true,
+
+        dynamicTyping: true,
+
+        skipEmptyLines: true,
+
+        complete: function(results) {
+
+            const requiredColumns = [
+                "Name",
+                "Genre",
+                "Publisher",
+                "Global_Sales"
+            ];
+
+            const headers = results.meta.fields || [];
+
+            const validColumns = requiredColumns.every(
+                column => headers.includes(column)
+            );
+
+            if (!validColumns) {
+
+                setStatus(
+                    "datasetStatus",
+                    "Format CSV tidak sesuai. Pastikan terdapat kolom Name, Genre, Publisher, dan Global_Sales.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            gameData = results.data.filter(game => {
+
+                return (
+                    game.Name &&
+                    game.Genre &&
+                    game.Publisher &&
+                    Number.isFinite(Number(game.Global_Sales)) &&
+                    Number(game.Global_Sales) >= 0
+                );
+
+            });
+
+
+            if (gameData.length === 0) {
+
+                setStatus(
+                    "datasetStatus",
+                    "Tidak ditemukan data game yang valid.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            updateStatistics();
+
+
+            document.getElementById("sortButton").disabled = false;
+
+            document.getElementById("benchmarkButton").disabled =
+                gameData.length < 1000;
+
+
+            setStatus(
+                "datasetStatus",
+                `${gameData.length.toLocaleString("id-ID")} data game berhasil dimuat.`,
+                "success"
+            );
+
+
+            document.getElementById("gameTable").innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        Dataset berhasil dimuat. Silakan jalankan pengurutan.
+                    </td>
+                </tr>
+            `;
+
+
+        },
+
+        error: function(error) {
+
+            setStatus(
+                "datasetStatus",
+                "Gagal membaca CSV: " + error.message,
+                "error"
+            );
+
+        }
+
+    });
+
+});
+
+
+// ======================================================
+// STATISTIK DATASET
+// ======================================================
+
+function updateStatistics() {
+
+    const genres = new Set();
+
+    const publishers = new Set();
+
+    let totalSales = 0;
+
+
+    gameData.forEach(game => {
+
+        genres.add(game.Genre);
+
+        publishers.add(game.Publisher);
+
+        totalSales += Number(game.Global_Sales);
+
+    });
+
+
+    document.getElementById("totalGame").textContent =
+        formatNumber(gameData.length);
+
+    document.getElementById("totalGenre").textContent =
+        genres.size;
+
+    document.getElementById("totalPublisher").textContent =
+        formatNumber(publishers.size);
+
+    document.getElementById("totalSales").textContent =
+        formatNumber(totalSales) + "M";
+
+}
+
+
+// ======================================================
+// FITUR SORTING
+// ======================================================
+
+function runSorting() {
+
+    if (!gameData.length) return;
+
+
+    const selectedAlgorithm =
+        document.getElementById("algorithmSelect").value;
+
+
+    const selectedLimit =
+        document.getElementById("sortLimit").value;
+
+
+    const strategy =
+        Sorting.SortStrategies[selectedAlgorithm];
+
+
+    const amount = selectedLimit === "all"
+        ? gameData.length
+        : Math.min(Number(selectedLimit), gameData.length);
+
+
+    // Persiapan data di luar timer
+    const sample = Sorting.shuffleData(gameData).slice(0, amount);
+
+
+    // Pengukuran waktu
+    const result = Sorting.measureSort(
+        strategy,
+        sample
+    );
+
+
+    // Validasi
+    const valid = Sorting.validateSorted(
+        result.data,
+        Sorting.compareGlobalSales
+    );
+
+
+    if (!valid) {
+
+        alert("Validasi pengurutan gagal.");
+
+        return;
+    }
+
+
+    // Menampilkan hasil
+    document.getElementById("resultAlgorithm").textContent =
+        strategy.name;
+
+    document.getElementById("resultTime").textContent =
+        formatTime(result.time) + " ms";
+
+    document.getElementById("resultComparisons").textContent =
+        formatNumber(result.comparisons);
+
+    document.getElementById("resultCount").textContent =
+        formatNumber(result.data.length);
+
+
+    renderGameTable(result.data);
+
+}
+
+
+// ======================================================
+// RENDER TABEL GAME
+// ======================================================
+
+function renderGameTable(data) {
+
+    const tbody = document.getElementById("gameTable");
+
+    tbody.innerHTML = "";
+
+
+    // Maksimal 100 data ditampilkan
+    const displayData = data.slice(0, 100);
+
+
+    displayData.forEach((game, index) => {
+
+        const row = document.createElement("tr");
+
+
+        const values = [
+
+            index + 1,
+
+            game.Name,
+
+            game.Genre,
+
+            game.Publisher,
+
+            Number(game.Global_Sales).toFixed(2)
+
+        ];
+
+
+        values.forEach((value, i) => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value;
+
+            if (i === 4) {
+
+                td.className = "sales";
+
+            }
+
+            row.appendChild(td);
+
         });
 
-        tampil();
 
-      } catch (e) {
-        $("status").textContent =
-          `Gagal pada n = ${n.toLocaleString("id-ID")}: ${e.message}`;
+        tbody.appendChild(row);
 
-        break;
-      }
+    });
+
+
+    document.getElementById("tableInfo").textContent =
+
+        `Menampilkan ${displayData.length} dari ${data.length} game yang telah diurutkan berdasarkan Global Sales terbesar ke terkecil.`;
+
+}
+
+
+// ======================================================
+// BENCHMARK
+// ======================================================
+
+async function runBenchmark() {
+
+    if (gameData.length < 1000) {
+
+        alert("Dataset harus memiliki minimal 1000 data valid.");
+
+        return;
     }
 
-    if (hasil.length === UKURAN_N.length) {
-      $("status").textContent =
-        `Selesai: ${hasil.length} ukuran data berhasil diuji. ` +
-        `Setiap ukuran diulang ${ULANG} kali. Hasil kedua algoritma tervalidasi ✓`;
-    } else {
-      $("status").textContent =
-        `Pengujian selesai sebagian: ${hasil.length} dari ${UKURAN_N.length} ukuran data berhasil diuji.`;
+
+    const button = document.getElementById("benchmarkButton");
+
+    button.disabled = true;
+
+    document.getElementById("copyButton").disabled = true;
+
+    document.getElementById("downloadButton").disabled = true;
+
+
+    benchmarkResults = [];
+
+
+    const sizes = Sorting.UKURAN_N;
+
+    const repeat = Sorting.ULANG;
+
+
+    const scenarios = [
+
+        {
+            key: "nearlySorted",
+            name: "Hampir Terurut"
+        },
+
+        {
+            key: "random",
+            name: "Data Acak"
+        },
+
+        {
+            key: "reversed",
+            name: "Terurut Terbalik"
+        }
+
+    ];
+
+
+    try {
+
+        for (const scenario of scenarios) {
+
+            for (const n of sizes) {
+
+                setStatus(
+                    "benchmarkStatus",
+                    `Menguji ${scenario.name} | n = ${n}...`
+                );
+
+
+                // Beri kesempatan browser memperbarui status
+                await new Promise(resolve => setTimeout(resolve, 20));
+
+
+                // Mengambil sampel dari dataset asli
+                const sample = Sorting.createSample(
+                    gameData,
+                    n
+                );
+
+
+                // Membuat tiga skenario data
+                // Persiapan dilakukan sebelum timer
+                const scenariosData = Sorting.createScenarios(sample);
+
+
+                const testData = scenariosData[scenario.key];
+
+
+                let insertionTime = 0;
+
+                let mergeTime = 0;
+
+                let insertionComparisons = 0;
+
+                let mergeComparisons = 0;
+
+
+                // Lima kali pengulangan
+                for (let i = 0; i < repeat; i++) {
+
+                    // Kedua algoritma mendapatkan data identik
+                    // melalui salinan independen.
+
+                    const insertionResult = Sorting.measureSort(
+                        Sorting.SortStrategies.insertion,
+                        [...testData]
+                    );
+
+
+                    const mergeResult = Sorting.measureSort(
+                        Sorting.SortStrategies.merge,
+                        [...testData]
+                    );
+
+
+                    // Validasi hasil
+                    if (
+                        !Sorting.validateSorted(
+                            insertionResult.data,
+                            Sorting.compareGlobalSales
+                        ) ||
+                        !Sorting.validateSorted(
+                            mergeResult.data,
+                            Sorting.compareGlobalSales
+                        )
+                    ) {
+
+                        throw new Error(
+                            "Validasi hasil pengurutan gagal."
+                        );
+
+                    }
+
+
+                    insertionTime += insertionResult.time;
+
+                    mergeTime += mergeResult.time;
+
+                    insertionComparisons +=
+                        insertionResult.comparisons;
+
+                    mergeComparisons +=
+                        mergeResult.comparisons;
+
+                }
+
+
+                // Rata-rata hasil pengujian
+                benchmarkResults.push({
+
+                    n: n,
+
+                    scenario: scenario.name,
+
+                    scenarioKey: scenario.key,
+
+                    insertionTime: insertionTime / repeat,
+
+                    mergeTime: mergeTime / repeat,
+
+                    insertionComparisons:
+                        insertionComparisons / repeat,
+
+                    mergeComparisons:
+                        mergeComparisons / repeat
+
+                });
+
+
+                renderBenchmarkTable();
+
+                drawBenchmarkChart();
+
+            }
+
+        }
+
+
+        setStatus(
+            "benchmarkStatus",
+            `Pengujian selesai! ${benchmarkResults.length} kombinasi berhasil diuji, dengan ${repeat} pengulangan per kombinasi.`,
+            "success"
+        );
+
+
+        document.getElementById("copyButton").disabled = false;
+
+        document.getElementById("downloadButton").disabled = false;
+
+
+    } catch (error) {
+
+        setStatus(
+            "benchmarkStatus",
+            "Benchmark gagal: " + error.message,
+            "error"
+        );
+
     }
 
-    $("run").disabled = false;
-    $("copy").disabled = !hasil.length;
-  };
 
-  // Menyalin tabel hasil dalam format Markdown
-  $("copy").onclick = () => {
-    navigator.clipboard.writeText($("md").textContent).then(
-      () => {
-        $("status").textContent =
-          "Tabel hasil berhasil disalin. Tempel pada README bagian 7.";
-      },
-      () => {
-        $("status").textContent =
-          "Tidak bisa menyalin otomatis. Blok teks pada kotak bawah lalu salin manual.";
-      }
+    button.disabled = false;
+
+}
+
+
+// ======================================================
+// RENDER TABEL BENCHMARK
+// ======================================================
+
+function renderBenchmarkTable() {
+
+    const tbody = document.getElementById("benchmarkTable");
+
+    tbody.innerHTML = "";
+
+
+    benchmarkResults.forEach(result => {
+
+        const row = document.createElement("tr");
+
+
+        const values = [
+
+            result.n,
+
+            result.scenario,
+
+            formatTime(result.insertionTime),
+
+            formatTime(result.mergeTime),
+
+            formatNumber(result.insertionComparisons),
+
+            formatNumber(result.mergeComparisons)
+
+        ];
+
+
+        values.forEach(value => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value;
+
+            row.appendChild(td);
+
+        });
+
+
+        tbody.appendChild(row);
+
+    });
+
+}
+
+
+// ======================================================
+// PILIH SKENARIO GRAFIK
+// ======================================================
+
+function selectScenario(scenario, button) {
+
+    currentScenario = scenario;
+
+
+    document.querySelectorAll(".scenario-buttons button")
+    .forEach(btn => {
+
+        btn.classList.remove("active");
+
+    });
+
+
+    button.classList.add("active");
+
+
+    drawBenchmarkChart();
+
+}
+
+
+// ======================================================
+// GRAFIK RUNNING TIME
+// ======================================================
+
+function drawBenchmarkChart() {
+
+    const canvas = document.getElementById("benchmarkChart");
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+
+    canvas.width = rect.width * dpr;
+
+    canvas.height = rect.height * dpr;
+
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.scale(dpr, dpr);
+
+
+    const W = rect.width;
+
+    const H = rect.height;
+
+
+    ctx.clearRect(0, 0, W, H);
+
+
+    const data = benchmarkResults.filter(
+
+        item => item.scenarioKey === currentScenario
+
     );
-  };
 
-  window.addEventListener("resize", gambar);
-})();
+
+    if (!data.length) {
+
+        ctx.fillStyle = "#64748b";
+
+        ctx.font = "14px Arial";
+
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            "Jalankan benchmark untuk menampilkan grafik",
+            W / 2,
+            H / 2
+        );
+
+        return;
+
+    }
+
+
+    const L = 65;
+
+    const R = 20;
+
+    const T = 25;
+
+    const B = 50;
+
+
+    const maxTime = Math.max(
+
+        ...data.map(d => Math.max(
+            d.insertionTime,
+            d.mergeTime
+        ))
+
+    ) * 1.15 || 1;
+
+
+    const X = index =>
+
+        L + index * (W - L - R) / Math.max(1, data.length - 1);
+
+
+    const Y = value =>
+
+        H - B - (value / maxTime) * (H - T - B);
+
+
+    // Grid
+    ctx.strokeStyle = "#e2e8f0";
+
+    ctx.fillStyle = "#64748b";
+
+    ctx.lineWidth = 1;
+
+    ctx.font = "11px Arial";
+
+
+    for (let i = 0; i <= 5; i++) {
+
+        const value = maxTime * i / 5;
+
+        const y = Y(value);
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(L, y);
+
+        ctx.lineTo(W - R, y);
+
+        ctx.stroke();
+
+
+        ctx.textAlign = "right";
+
+        ctx.fillText(
+            value.toFixed(3),
+            L - 8,
+            y + 4
+        );
+
+    }
+
+
+    // Label X
+    data.forEach((item, index) => {
+
+        ctx.textAlign = "center";
+
+        ctx.fillStyle = "#64748b";
+
+        ctx.fillText(
+            item.n,
+            X(index),
+            H - 25
+        );
+
+    });
+
+
+    // Sumbu Y
+    ctx.save();
+
+    ctx.translate(15, H / 2);
+
+    ctx.rotate(-Math.PI / 2);
+
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "Running Time (ms)",
+        0,
+        0
+    );
+
+    ctx.restore();
+
+
+    // Sumbu X
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "Jumlah Data (n)",
+        (L + W - R) / 2,
+        H - 5
+    );
+
+
+    // Garis Insertion Sort
+    drawLine(
+        ctx,
+        data,
+        "insertionTime",
+        "#2563eb",
+        X,
+        Y
+    );
+
+
+    // Garis Merge Sort
+    drawLine(
+        ctx,
+        data,
+        "mergeTime",
+        "#dc2626",
+        X,
+        Y
+    );
+
+
+    // Legend
+    ctx.fillStyle = "#2563eb";
+
+    ctx.fillRect(W - 220, 5, 12, 12);
+
+    ctx.fillStyle = "#1e293b";
+
+    ctx.textAlign = "left";
+
+    ctx.fillText(
+        "Insertion Sort",
+        W - 202,
+        15
+    );
+
+
+    ctx.fillStyle = "#dc2626";
+
+    ctx.fillRect(W - 105, 5, 12, 12);
+
+    ctx.fillStyle = "#1e293b";
+
+    ctx.fillText(
+        "Merge Sort",
+        W - 87,
+        15
+    );
+
+}
+
+
+// ======================================================
+// MEMBUAT GARIS GRAFIK
+// ======================================================
+
+function drawLine(ctx, data, key, color, X, Y) {
+
+    ctx.strokeStyle = color;
+
+    ctx.fillStyle = color;
+
+    ctx.lineWidth = 2.5;
+
+
+    ctx.beginPath();
+
+
+    data.forEach((item, index) => {
+
+        const x = X(index);
+
+        const y = Y(item[key]);
+
+
+        if (index === 0) {
+
+            ctx.moveTo(x, y);
+
+        } else {
+
+            ctx.lineTo(x, y);
+
+        }
+
+    });
+
+
+    ctx.stroke();
+
+
+    data.forEach((item, index) => {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            X(index),
+            Y(item[key]),
+            4,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+    });
+
+}
+
+
+// ======================================================
+// SALIN HASIL BENCHMARK
+// ======================================================
+
+function copyResults() {
+
+    if (!benchmarkResults.length) return;
+
+
+    let text =
+
+        "n,Scenario,Insertion Time (ms),Merge Time (ms),Insertion Comparisons,Merge Comparisons\n";
+
+
+    benchmarkResults.forEach(item => {
+
+        text += [
+
+            item.n,
+
+            item.scenario,
+
+            formatTime(item.insertionTime),
+
+            formatTime(item.mergeTime),
+
+            item.insertionComparisons,
+
+            item.mergeComparisons
+
+        ].join(",") + "\n";
+
+    });
+
+
+    navigator.clipboard.writeText(text)
+    .then(() => {
+
+        setStatus(
+            "benchmarkStatus",
+            "Hasil benchmark berhasil disalin.",
+            "success"
+        );
+
+    })
+    .catch(() => {
+
+        setStatus(
+            "benchmarkStatus",
+            "Tidak dapat menyalin otomatis. Gunakan Download CSV.",
+            "error"
+        );
+
+    });
+
+}
+
+
+// ======================================================
+// DOWNLOAD HASIL CSV
+// ======================================================
+
+function downloadResults() {
+
+    if (!benchmarkResults.length) return;
+
+
+    const headers = [
+
+        "n",
+
+        "Scenario",
+
+        "Insertion Time (ms)",
+
+        "Merge Time (ms)",
+
+        "Insertion Comparisons",
+
+        "Merge Comparisons"
+
+    ];
+
+
+    const rows = benchmarkResults.map(item => [
+
+        item.n,
+
+        item.scenario,
+
+        item.insertionTime,
+
+        item.mergeTime,
+
+        item.insertionComparisons,
+
+        item.mergeComparisons
+
+    ]);
+
+
+    const csv = [
+
+        headers.join(","),
+
+        ...rows.map(row => row.join(","))
+
+    ].join("\n");
+
+
+    const blob = new Blob(
+        ["\uFEFF" + csv],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+
+    const url = URL.createObjectURL(blob);
+
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "hasil-benchmark-video-game-sales.csv";
+
+    link.click();
+
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+// ======================================================
+// RESPONSIVE CHART
+// ======================================================
+
+window.addEventListener(
+    "resize",
+    drawBenchmarkChart
+);
+
+
 </script>
+
 </body>
 </html>

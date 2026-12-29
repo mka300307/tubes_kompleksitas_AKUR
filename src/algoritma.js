@@ -1,141 +1,340 @@
 
-// =====================================================================
-// MERGE SORT - PENGURUTAN PRODUK E-COMMERCE BERDASARKAN HARGA
-// Dua versi: ITERATIF (Bottom-Up) dan REKURSIF (Top-Down)
-// Pengurutan: Harga termurah ke termahal (Ascending)
-// =====================================================================
+"use strict";
 
+// ======================================================
+// VIDEO GAME SALES SORTING
+// Insertion Sort (Iteratif)
+// Merge Sort (Rekursif)
+// ======================================================
 
-// =====================================================================
-// FUNGSI MERGE
-// Menggabungkan dua bagian array yang sudah terurut
-// =====================================================================
+// ======================================================
+// 1. COMPARATOR
+// Mengurutkan Global Sales terbesar ke terkecil
+// ======================================================
 
-function merge(data, temp, kiri, tengah, kanan) {
-  let i = kiri;
-  let j = tengah + 1;
-  let k = kiri;
-
-  // Membandingkan harga produk
-  while (i <= tengah && j <= kanan) {
-    if (data[i].harga <= data[j].harga) {
-      temp[k++] = data[i++];
-    } else {
-      temp[k++] = data[j++];
-    }
-  }
-
-  // Menyalin sisa bagian kiri
-  while (i <= tengah) {
-    temp[k++] = data[i++];
-  }
-
-  // Menyalin sisa bagian kanan
-  while (j <= kanan) {
-    temp[k++] = data[j++];
-  }
-
-  // Mengembalikan hasil penggabungan ke array utama
-  for (let x = kiri; x <= kanan; x++) {
-    data[x] = temp[x];
-  }
+function compareGlobalSales(a, b) {
+    return Number(b.Global_Sales) - Number(a.Global_Sales);
 }
 
 
-// =====================================================================
-// VERSI ITERATIF (BOTTOM-UP)
-// Mengurutkan array dari subarray kecil menuju ukuran yang lebih besar
-// =====================================================================
+// ======================================================
+// 2. INSERTION SORT (ITERATIF)
+// Kompleksitas:
+// Best Case    : O(n)
+// Average Case : O(n²)
+// Worst Case   : O(n²)
+// Space        : O(1) auxiliary (di luar salinan input)
+// ======================================================
 
+function insertionSort(data, compare) {
+    const arr = [...data];
+    let comparisons = 0;
 
-function versiIteratif(data) {
-  const n = data.length;
-  const temp = new Array(n);
+    for (let i = 1; i < arr.length; i++) {
+        const key = arr[i];
+        let j = i - 1;
 
-  // Ukuran subarray dimulai dari 1 dan terus digandakan
-  for (let lebar = 1; lebar < n; lebar *= 2) {
+        while (j >= 0) {
+            comparisons++;
 
-    for (let kiri = 0; kiri < n - lebar; kiri += 2 * lebar) {
-      const tengah = kiri + lebar - 1;
-      const kanan = Math.min(kiri + 2 * lebar - 1, n - 1);
+            if (compare(arr[j], key) > 0) {
+                arr[j + 1] = arr[j];
+                j--;
+            } else {
+                break;
+            }
+        }
 
-      // Menggabungkan dua subarray
-      merge(data, temp, kiri, tengah, kanan);
+        arr[j + 1] = key;
     }
 
-    // Mencegah overflow pada ukuran lebar
-    if (lebar > Math.floor(n / 2)) break;
-  }
-
-  return data;
-}
-
-
-// =====================================================================
-// VERSI REKURSIF (TOP-DOWN)
-// Membagi array menjadi dua bagian hingga mencapai satu elemen
-// =====================================================================
-
-function versiRekursif(data) {
-  const temp = new Array(data.length);
-
-  function bagiDanUrutkan(kiri, kanan) {
-
-    // Base case: satu atau tidak ada elemen
-    if (kiri >= kanan) return;
-
-    const tengah = Math.floor((kiri + kanan) / 2);
-
-    // Membagi dan mengurutkan bagian kiri
-    bagiDanUrutkan(kiri, tengah);
-
-    // Membagi dan mengurutkan bagian kanan
-    bagiDanUrutkan(tengah + 1, kanan);
-
-    // Menggabungkan kedua bagian yang sudah terurut
-    merge(data, temp, kiri, tengah, kanan);
-  }
-
-  bagiDanUrutkan(0, data.length - 1);
-
-  return data;
-}
-
-
-=====================================================================
-MEMBUAT DATA PRODUK E-COMMERCE
-Setiap produk memiliki nama dan harga
-=====================================================================
-
-function buatData(n) {
-  const data = new Array(n);
-
-  for (let i = 0; i < n; i++) {
-    data[i] = {
-      nama: "Produk-" + (i + 1),
-      harga: Math.floor(Math.random() * 990000) + 10000
+    return {
+        data: arr,
+        comparisons: comparisons
     };
-  }
-
-  return data;
 }
 
 
-// =====================================================================
-// UKURAN MASUKAN YANG DIUJI
-// Jumlah produk yang akan diurutkan pada setiap percobaan
-// =====================================================================
+// ======================================================
+// 3. MERGE SORT (REKURSIF)
+// Kompleksitas:
+// Best Case    : O(n log n)
+// Average Case : O(n log n)
+// Worst Case   : O(n log n)
+// Space        : O(n)
+// ======================================================
+
+function mergeSort(data, compare) {
+    const arr = [...data];
+    let comparisons = 0;
+
+    function merge(left, right) {
+        const result = [];
+
+        let i = 0;
+        let j = 0;
+
+        while (i < left.length && j < right.length) {
+            comparisons++;
+
+            if (compare(left[i], right[j]) <= 0) {
+                result.push(left[i]);
+                i++;
+            } else {
+                result.push(right[j]);
+                j++;
+            }
+        }
+
+        while (i < left.length) {
+            result.push(left[i]);
+            i++;
+        }
+
+        while (j < right.length) {
+            result.push(right[j]);
+            j++;
+        }
+
+        return result;
+    }
+
+    function divide(arr) {
+        // Base case
+        if (arr.length <= 1) {
+            return arr;
+        }
+
+        const mid = Math.floor(arr.length / 2);
+
+        // Rekursi bagian kiri
+        const left = divide(arr.slice(0, mid));
+
+        // Rekursi bagian kanan
+        const right = divide(arr.slice(mid));
+
+        // Gabungkan kedua bagian
+        return merge(left, right);
+    }
+
+    return {
+        data: divide(arr),
+        comparisons: comparisons
+    };
+}
+
+
+// ======================================================
+// 4. STRATEGY PATTERN
+// Kedua algoritma memiliki kontrak yang sama:
+// sort(data, compare)
+// ======================================================
+
+const SortStrategies = {
+
+    insertion: {
+        name: "Insertion Sort",
+        complexity: "O(n²)",
+        sort: insertionSort
+    },
+
+    merge: {
+        name: "Merge Sort",
+        complexity: "O(n log n)",
+        sort: mergeSort
+    }
+
+};
+
+
+// ======================================================
+// 5. VALIDASI HASIL PENGURUTAN
+// ======================================================
+
+function validateSorted(data, compare) {
+    for (let i = 1; i < data.length; i++) {
+        if (compare(data[i - 1], data[i]) > 0) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+// ======================================================
+// 6. FISHER-YATES SHUFFLE
+// Mengacak data tanpa menggunakan sort bawaan
+// ======================================================
+
+function shuffleData(data) {
+    const arr = [...data];
+
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+
+    return arr;
+}
+
+
+// ======================================================
+// 7. MEMBALIK DATA
+// ======================================================
+
+function reverseData(data) {
+    const result = [];
+
+    for (let i = data.length - 1; i >= 0; i--) {
+        result.push(data[i]);
+    }
+
+    return result;
+}
+
+
+// ======================================================
+// 8. MEMBUAT DATA HAMPIR TERURUT
+// Data dimulai dari kondisi terurut menurun,
+// kemudian sejumlah kecil elemen ditukar.
+// ======================================================
+
+function createNearlySorted(data) {
+    const result = [...data];
+
+    const totalSwaps = Math.max(
+        1,
+        Math.floor(result.length * 0.01)
+    );
+
+    for (let i = 0; i < totalSwaps; i++) {
+        const index = Math.floor(
+            Math.random() * (result.length - 1)
+        );
+
+        [
+            result[index],
+            result[index + 1]
+        ] = [
+            result[index + 1],
+            result[index]
+        ];
+    }
+
+    return result;
+}
+
+
+// ======================================================
+// 9. MEMBUAT TIGA SKENARIO PENGUJIAN
+// ======================================================
+
+function createScenarios(data) {
+
+    // Data terurut descending sebagai dasar
+    const sorted = mergeSort(
+        data,
+        compareGlobalSales
+    ).data;
+
+    return {
+        nearlySorted: createNearlySorted(sorted),
+
+        random: shuffleData(data),
+
+        reversed: reverseData(sorted)
+    };
+}
+
+
+// ======================================================
+// 10. MEMBUAT DATA SAMPEL DARI DATASET KAGGLE
+// ======================================================
+
+function createSample(dataset, n) {
+
+    if (dataset.length < n) {
+        throw new Error(
+            `Dataset hanya memiliki ${dataset.length} data.`
+        );
+    }
+
+    // Pengacakan agar sampel tidak hanya mengambil
+    // baris pertama dari dataset.
+    const shuffled = shuffleData(dataset);
+
+    return shuffled.slice(0, n);
+}
+
+
+// ======================================================
+// 11. MENGUKUR RUNNING TIME
+// Persiapan data dilakukan di luar fungsi ini.
+// ======================================================
+
+function measureSort(strategy, data) {
+
+    const start = performance.now();
+
+    const result = strategy.sort(
+        data,
+        compareGlobalSales
+    );
+
+    const end = performance.now();
+
+    return {
+        time: end - start,
+        comparisons: result.comparisons,
+        data: result.data
+    };
+}
+
+
+// ======================================================
+// 12. KONFIGURASI BENCHMARK
+// ======================================================
 
 const UKURAN_N = [
-  1000,
-  5000,
-  10000,
-  50000,
-  100000,
-  500000,
-  1000000
+    100,
+    200,
+    400,
+    600,
+    800,
+    1000
 ];
 
-
-// Jumlah pengulangan setiap pengukuran
 const ULANG = 5;
+
+
+// ======================================================
+// 13. EXPORT KE WINDOW
+// Agar dapat diakses oleh index.html
+// ======================================================
+
+window.VideoGameSorting = {
+
+    insertionSort,
+    mergeSort,
+
+    SortStrategies,
+
+    compareGlobalSales,
+
+    validateSorted,
+
+    shuffleData,
+    reverseData,
+
+    createNearlySorted,
+    createScenarios,
+    createSample,
+
+    measureSort,
+
+    UKURAN_N,
+    ULANG
+
+};

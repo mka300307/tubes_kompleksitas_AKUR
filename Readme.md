@@ -1,4 +1,4 @@
-# Analisis Perbandingan Algoritma Insertion Sort dan Merge Sort dalam Pengurutan Penjualan Video Game Berdasarkan Global Sales
+# ANALISIS PERBANDINGAN ALGORITMA INSERTION SORT DAN MERGE SORT DALAM PENGURUTAN PENJUALAN VIDEO GAME BERDASARKAN GLOBAL SALES
 
 ## 1. Deskripsi Proyek
 

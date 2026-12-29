@@ -1,346 +1,395 @@
-# MERGE SORT – PENGURUTAN PRODUK E-COMMERCE BERDASARKAN HARGA
+# Analisis Perbandingan Algoritma Insertion Sort dan Merge Sort dalam Pengurutan Penjualan Video Game Berdasarkan Global Sales
 
-## 1. Judul
+## 1. Deskripsi Proyek
 
-**Analisis Perbandingan Algoritma Merge Sort Iteratif dan Rekursif dalam Pengurutan Produk E-Commerce Berdasarkan Harga Menggunakan Java**
+Proyek ini dibuat untuk menganalisis dan membandingkan performa dua algoritma pengurutan, yaitu *Insertion Sort* dan *Merge Sort*, dalam mengurutkan data penjualan video game berdasarkan nilai Global_Sales.
 
-Project ini bertujuan mengimplementasikan dan membandingkan dua pendekatan algoritma Merge Sort, yaitu Iteratif (Bottom-Up) dan Rekursif (Top-Down), berdasarkan kompleksitas algoritma serta hasil pengukuran running time.
+Data yang digunakan berasal dari dataset *Video Game Sales* dari Kaggle. Aplikasi dikembangkan menggunakan HTML, CSS, dan JavaScript dengan menerapkan konsep *Strategy Pattern*, sehingga pengguna dapat memilih algoritma pengurutan yang ingin digunakan.
 
----
+Pengujian dilakukan dengan beberapa ukuran data dan kondisi input untuk mengetahui perbedaan waktu eksekusi serta jumlah perbandingan dari masing-masing algoritma.
 
-## 2. Anggota Kelompok
+## 2. Identitas Kelompok
 
-| No. | NIM | Nama | Kontribusi |
-|---  |---  |---   |---         |
-| 1   |108082500005 | Muhammad Khaisa Attaullah | Implementasi Merge Sort Rekursif dan analisi kompleksitas |
-| 2 | 108082500020 | Ukkasyah Aun Arsyad | Implementasi Merge Sort Iteratif |
-| 3 | 108082500015 | Ray Wishnu Widiana | Pengujian running time dan pengolahan data |
-| 4 | 108082530006 | Tazakka Abdan Syakura Putra Al Fath | Dokumentasi, grafik, dan penyusunan laporan |
+| No. | Nama Anggota |
+|---|---|
+| 1 | Muhammad Khaisar Attaullah |
+| 2 | Ukkasyah Aun Arsyad |
+| 3 | Ray Wishnu Widiana |
+| 4 | Tazakka Abdan Syakura Putra Al Fath |
 
-*Sesuaikan jumlah anggota dan kontribusi berdasarkan pembagian kerja sebenarnya.*
-
----
-
-## 3. Deskripsi Studi Kasus
+## 3. Studi Kasus
 
 ### Latar Belakang
 
-Dalam sebuah platform e-commerce, terdapat banyak produk dengan harga yang berbeda-beda. Pengguna biasanya membutuhkan fitur pengurutan produk berdasarkan harga, baik dari harga termurah ke termahal maupun sebaliknya, agar lebih mudah menemukan produk yang sesuai dengan kebutuhan dan anggaran.
+Dalam industri video game, data penjualan dapat digunakan untuk mengetahui game dengan performa penjualan tertinggi. Data tersebut dapat membantu pengembang, penerbit, maupun analis dalam memahami tren pasar dan menentukan strategi bisnis.
 
-Untuk mengatasi permasalahan tersebut, dibuat sebuah program menggunakan bahasa pemrograman Java yang menerapkan algoritma Merge Sort untuk mengurutkan produk berdasarkan harga.
+Salah satu cara untuk menganalisis data tersebut adalah dengan mengurutkan video game berdasarkan jumlah penjualan global (Global_Sales).
+
+Pada proyek ini, dibuat aplikasi sederhana untuk mengurutkan data penjualan video game menggunakan dua algoritma, yaitu Insertion Sort dan Merge Sort. Pengguna dapat memilih algoritma yang akan digunakan dan melihat hasil pengurutan serta performanya.
 
 ### Tujuan
 
-1. Mengimplementasikan algoritma Merge Sort menggunakan pendekatan iteratif dan rekursif.
-2. Mengurutkan produk berdasarkan harga dari yang termurah hingga termahal.
-3. Membandingkan hasil pengurutan dari kedua pendekatan.
-4. Menganalisis kompleksitas waktu dan ruang masing-masing algoritma.
-5. Mengukur dan membandingkan running time menggunakan beberapa ukuran input.
+1. Mengimplementasikan algoritma Insertion Sort secara iteratif.
+2. Mengimplementasikan algoritma Merge Sort secara rekursif.
+3. Menerapkan Strategy Pattern agar algoritma dapat ditukar tanpa mengubah kode utama aplikasi.
+4. Mengukur waktu eksekusi dan jumlah perbandingan algoritma.
+5. Membandingkan performa algoritma pada berbagai ukuran dan kondisi data.
+6. Menentukan kondisi ketika Insertion Sort lebih menguntungkan dibandingkan Merge Sort.
 
-### Contoh Data Produk
+## 4. Dataset
 
-| Nama Produk | Harga |
-|---|---:|
-| Laptop | Rp8.500.000 |
-| Mouse | Rp150.000 |
-| Keyboard | Rp350.000 |
-| Monitor | Rp2.200.000 |
-| Headset | Rp450.000 |
-| Webcam | Rp275.000 |
+Dataset yang digunakan adalah *Video Game Sales*, yang diperoleh dari Kaggle.
 
-Hasil pengurutan berdasarkan harga:
+- Sumber: https://www.kaggle.com/datasets/gregorut/videogamesales
+- Format: CSV
+- Nama file: vgsales.csv
 
-| Urutan | Nama Produk | Harga |
-|---|---|---:|
-| 1 | Mouse | Rp150.000 |
-| 2 | Webcam | Rp275.000 |
-| 3 | Keyboard | Rp350.000 |
-| 4 | Headset | Rp450.000 |
-| 5 | Monitor | Rp2.200.000 |
-| 6 | Laptop | Rp8.500.000 |
+### Atribut Dataset
 
----
+| Atribut | Keterangan |
+|---|---|
+| Name | Nama video game |
+| Platform | Platform tempat game dirilis |
+| Year | Tahun perilisan game |
+| Genre | Genre atau jenis permainan |
+| Publisher | Perusahaan penerbit game |
+| Global_Sales | Total penjualan global dalam jutaan unit |
+| NA_Sales | Penjualan di Amerika Utara |
+| EU_Sales | Penjualan di Eropa |
+| JP_Sales | Penjualan di Jepang |
+| Other_Sales | Penjualan di wilayah lainnya |
 
-## 4. Deskripsi Dua Algoritma
+Atribut utama yang digunakan dalam proses pengurutan adalah Global_Sales. Pengurutan dilakukan secara *descending*, sehingga video game dengan nilai penjualan global tertinggi berada di urutan pertama.
 
-### A. Merge Sort Rekursif (Top-Down)
+## 5. Algoritma yang Digunakan
 
-Merge Sort Rekursif merupakan pendekatan pengurutan yang menggunakan teknik Divide and Conquer dengan membagi array menjadi dua bagian secara berulang melalui pemanggilan fungsi rekursif.
+### 5.1 Insertion Sort (Iteratif)
 
-**Cara kerja:**
+Insertion Sort merupakan algoritma pengurutan yang bekerja dengan mengambil satu elemen dan menempatkannya pada posisi yang tepat di antara elemen-elemen sebelumnya.
 
-1. Membagi array menjadi dua bagian.
-2. Melakukan pemanggilan fungsi rekursif pada bagian kiri dan kanan.
-3. Mengulangi proses pembagian hingga setiap bagian hanya memiliki satu elemen.
-4. Menggabungkan kembali elemen berdasarkan urutan harga.
-5. Menghasilkan array produk yang telah terurut.
+Pada proyek ini, Insertion Sort diimplementasikan menggunakan perulangan atau iterasi, bukan rekursi.
 
-**Persamaan rekurensi:**
+*Cara kerja:*
 
-T(n) = 2T(n/2) + O(n)
+1. Mengambil elemen mulai dari indeks kedua.
+2. Membandingkan elemen tersebut dengan elemen sebelumnya.
+3. Menggeser elemen yang memiliki nilai Global_Sales lebih kecil ke posisi berikutnya.
+4. Menempatkan elemen pada posisi yang sesuai.
+5. Mengulangi proses hingga seluruh data terurut secara descending.
 
-**Kompleksitas waktu:**
+*Kompleksitas waktu:*
 
-O(n log n)
+| Kondisi | Kompleksitas |
+|---|---|
+| Best Case | O(n) |
+| Average Case | O(n²) |
+| Worst Case | O(n²) |
 
-### B. Merge Sort Iteratif (Bottom-Up)
+Kompleksitas ruang: O(1).
 
-Merge Sort Iteratif merupakan pendekatan pengurutan yang menggunakan perulangan untuk menggabungkan subarray secara bertahap tanpa pemanggilan fungsi rekursif.
+Insertion Sort memiliki keunggulan ketika data berukuran kecil atau hampir terurut karena jumlah pergeseran elemen yang diperlukan relatif sedikit.
 
-**Cara kerja:**
+### 5.2 Merge Sort (Rekursif)
 
-1. Memulai proses dengan subarray berukuran satu elemen.
-2. Menggabungkan dua subarray menjadi satu bagian terurut.
-3. Meningkatkan ukuran subarray secara bertahap menjadi 2, 4, 8, dan seterusnya.
-4. Mengulangi proses hingga seluruh array berhasil digabungkan.
-5. Menghasilkan array produk yang telah terurut.
+Merge Sort merupakan algoritma pengurutan yang menggunakan pendekatan Divide and Conquer. Algoritma ini membagi data menjadi beberapa bagian kecil, mengurutkan setiap bagian, kemudian menggabungkannya kembali.
 
-**Jumlah tahapan:**
+Pada proyek ini, Merge Sort diimplementasikan menggunakan fungsi rekursif.
 
-k = ceil(log₂ n)
+*Cara kerja:*
 
-**Kompleksitas waktu:**
+1. Membagi kumpulan data menjadi dua bagian.
+2. Membagi kembali setiap bagian hingga hanya tersisa satu elemen.
+3. Mengurutkan dan menggabungkan dua bagian data.
+4. Melanjutkan proses penggabungan hingga seluruh data terurut secara descending.
 
-O(n log n)
+*Kompleksitas waktu:*
 
-### Perbandingan Algoritma
+| Kondisi | Kompleksitas |
+|---|---|
+| Best Case | O(n log n) |
+| Average Case | O(n log n) |
+| Worst Case | O(n log n) |
 
-| Aspek | Rekursif | Iteratif |
-|---|---|---|
-| Pendekatan | Top-Down | Bottom-Up |
-| Teknik | Divide and Conquer | Iterative Merging |
-| Pembagian data | Rekursif | Perulangan |
-| Pemanggilan fungsi | Ada | Tidak ada |
-| Kompleksitas waktu | O(n log n) | O(n log n) |
-| Memori tambahan | O(n) + stack O(log n) | O(n) |
+Kompleksitas ruang: O(n).
 
-Kedua algoritma menggunakan proses merge yang sama untuk memastikan pengurutan dilakukan berdasarkan harga produk secara ascending.
+Merge Sort lebih stabil dalam hal kompleksitas waktu untuk data berukuran besar karena performanya tidak berubah secara drastis berdasarkan kondisi awal data.
 
----
+## 6. Penerapan Strategy Pattern
 
-## 5. Cara Menjalankan Program
+Strategy Pattern merupakan salah satu design pattern yang memungkinkan beberapa algoritma memiliki kontrak atau interface yang sama, sehingga implementasinya dapat ditukar tanpa harus mengubah kode utama yang menggunakannya.
+
+Dalam proyek ini, Strategy Pattern digunakan untuk memisahkan implementasi Insertion Sort dan Merge Sort.
+
+### Struktur Implementasi
+
+| Komponen | Tanggung Jawab |
+|---|---|
+| SortStrategy | Kontrak umum untuk algoritma pengurutan |
+| InsertionSort | Implementasi algoritma Insertion Sort |
+| MergeSort | Implementasi algoritma Merge Sort |
+| SortContext | Mengatur algoritma yang sedang digunakan |
+| index.html | Menampilkan antarmuka aplikasi |
+| benchmark.js | Mengatur pengujian performa algoritma |
+
+### Alur Strategy Pattern
+
+1. Pengguna memilih algoritma melalui antarmuka aplikasi.
+2. Aplikasi menerima pilihan algoritma.
+3. SortContext menggunakan strategi yang dipilih.
+4. Algoritma melakukan pengurutan berdasarkan Global_Sales.
+5. Hasil pengurutan ditampilkan pada aplikasi.
+
+Dengan pendekatan ini, penambahan algoritma baru dapat dilakukan tanpa mengubah keseluruhan kode utama aplikasi.
+
+## 7. Teknologi yang Digunakan
+
+| Teknologi | Kegunaan |
+|---|---|
+| HTML | Membuat struktur antarmuka aplikasi |
+| CSS | Mengatur tampilan aplikasi |
+| JavaScript | Mengimplementasikan algoritma dan logika aplikasi |
+| Chart.js | Menampilkan grafik perbandingan performa |
+| CSV | Menyimpan dataset video game |
+| VS Code | Editor untuk pengembangan aplikasi |
+
+## 8. Struktur Folder Proyek
+
+Struktur folder yang disarankan:
+
+text
+VideoGameSorting/
+│
+├── index.html
+├── style.css
+│
+├── js/
+│   ├── algoritma.js
+│   ├── strategy.js
+│   └── benchmark.js
+│
+├── dataset/
+│   └── vgsales.csv
+│
+├── assets/
+│
+└── README.md
+
+
+Keterangan:
+
+- index.html: halaman utama aplikasi.
+- style.css: pengaturan tampilan aplikasi.
+- algoritma.js: implementasi Insertion Sort dan Merge Sort.
+- strategy.js: penerapan Strategy Pattern.
+- benchmark.js: pengujian dan pengukuran performa algoritma.
+- vgsales.csv: dataset video game dari Kaggle.
+- README.md: dokumentasi proyek.
+
+Catatan: sesuaikan struktur ini dengan nama dan lokasi file yang benar-benar digunakan dalam proyek.
+
+## 9. Cara Menjalankan Aplikasi
 
 ### Persyaratan
 
-- Java Development Kit (JDK) versi 8 atau lebih baru.
-- IDE seperti IntelliJ IDEA, NetBeans, atau Visual Studio Code.
-- Terminal atau Command Prompt.
+- Browser seperti Google Chrome atau Microsoft Edge.
+- Visual Studio Code.
+- Dataset vgsales.csv.
 
 ### Langkah Menjalankan
 
-**1. Clone repository**
+1. Download dataset Video Game Sales dari Kaggle.
+2. Ekstrak dataset dan letakkan file vgsales.csv ke dalam folder dataset.
+3. Buka folder proyek menggunakan Visual Studio Code.
+4. Jalankan file index.html menggunakan Live Server.
+5. Pilih algoritma pengurutan yang ingin digunakan.
+6. Jalankan proses pengurutan.
+7. Amati hasil pengurutan dan informasi performa algoritma.
 
-```bash
-git clone https://github.com/USERNAME/MergeSort-ECommerce.git
-```
+## 10. Pengujian dan Benchmark
 
-**2. Masuk ke folder project**
+Pengujian dilakukan untuk mengetahui performa Insertion Sort dan Merge Sort berdasarkan ukuran serta kondisi awal data.
 
-```bash
-cd MergeSort-ECommerce
-```
+### 10.1 Ukuran Data
 
-**3. Compile program**
+Pengujian menggunakan minimal enam ukuran data:
 
-```bash
-javac -d out src/Main.java
-```
-
-**4. Jalankan program**
-
-```bash
-java -cp out Main
-```
-
-### Proses Program
-
-Program akan menjalankan beberapa proses:
-
-1. Membuat data produk e-commerce.
-2. Mengurutkan produk menggunakan Merge Sort Rekursif.
-3. Mengurutkan produk menggunakan Merge Sort Iteratif.
-4. Menampilkan hasil kedua algoritma.
-5. Memvalidasi apakah hasil pengurutan keduanya sama.
-6. Melakukan benchmark running time dengan lima ukuran input berbeda.
-
-### Pengaturan Benchmark
-
-| Parameter | Nilai |
+| No. | Jumlah Data (n) |
 |---|---:|
-| Warm-up JVM | 3 kali |
-| Pengulangan pengujian | 7 kali |
-| Ukuran input 1 | 1.000 |
-| Ukuran input 2 | 5.000 |
-| Ukuran input 3 | 10.000 |
-| Ukuran input 4 | 50.000 |
-| Ukuran input 5 | 100.000 |
-| Satuan waktu | Milidetik (ms) |
+| 1 | 100 |
+| 2 | 200 |
+| 3 | 400 |
+| 4 | 600 |
+| 5 | 800 |
+| 6 | 1000 |
 
----
+Data pengujian diambil dari dataset asli. Apabila jumlah data tidak mencukupi, data dapat diduplikasi untuk memenuhi ukuran pengujian.
 
-## 6. Screenshot Program
+### 10.2 Skenario Pengujian
 
-### A. Hasil Pengurutan Rekursif
+Terdapat tiga skenario pengujian:
 
-Masukkan screenshot hasil pengurutan produk menggunakan algoritma Merge Sort Rekursif.
+*A. Nearly Sorted (Hampir Terurut)*
 
-![Hasil Merge Sort Rekursif](docsGraphic/docs/hasil-rekursif.png)
+Data awal sudah diurutkan secara descending berdasarkan Global_Sales. Setelah itu, beberapa data baru ditambahkan atau disisipkan sehingga urutannya sedikit berubah.
 
-### B. Hasil Pengurutan Iteratif
+Skenario ini menggambarkan kondisi ketika sistem menerima data penjualan baru dan perlu melakukan pengurutan kembali.
 
-Masukkan screenshot hasil pengurutan produk menggunakan algoritma Merge Sort Iteratif.
+*B. Random (Acak)*
 
-![Hasil Merge Sort Iteratif](docsGraphic/docs/hasil-iteratif.png)
+Data disusun dalam urutan acak sebelum dilakukan pengurutan.
 
-### C. Validasi Hasil
+Skenario ini digunakan untuk mengamati performa rata-rata algoritma pada data yang tidak memiliki pola urutan tertentu.
 
-Masukkan screenshot yang menunjukkan hasil kedua algoritma sama dan berhasil mengurutkan produk.
+*C. Reverse Sorted (Terbalik)*
 
-![Validasi Algoritma](docsGraphic/docs/validasi.png)
+Data disusun secara ascending berdasarkan Global_Sales, kemudian diurutkan kembali secara descending.
 
----
+Skenario ini digunakan untuk menguji kondisi terburuk Insertion Sort karena sebagian besar elemen perlu dipindahkan.
 
-## 7. Tabel dan Grafik Running Time
+### 10.3 Parameter Pengujian
 
-### Metode Pengujian
+Parameter yang diamati:
 
-Pengujian dilakukan dengan menggunakan lima ukuran input berbeda. Setiap ukuran input diuji sebanyak tujuh kali setelah tiga kali proses warm-up JVM.
+- Jumlah data yang diurutkan.
+- Waktu eksekusi dalam milidetik.
+- Jumlah perbandingan elemen.
+- Kondisi awal data.
+- Algoritma yang digunakan.
 
-Pengukuran waktu menggunakan `System.nanoTime()` untuk memperoleh durasi eksekusi dalam nanodetik yang kemudian dikonversi menjadi milidetik.
+Agar hasil lebih konsisten, setiap algoritma diuji menggunakan salinan data awal yang sama. Pengujian sebaiknya dilakukan beberapa kali dan menggunakan nilai rata-rata waktu eksekusi.
 
-Rumus rata-rata running time:
+### 10.4 Tabel Hasil Pengujian
 
-Average Time = Total Running Time / Jumlah Pengulangan
+Isi tabel berikut berdasarkan hasil pengujian aplikasi yang sebenarnya.
 
-### Tabel Hasil Pengujian
+*Skenario Nearly Sorted*
 
-| Jumlah Data (n) | Rekursif (ms) | Iteratif (ms) |
+| Jumlah Data | Insertion Sort (ms) | Merge Sort (ms) |
 |---:|---:|---:|
-| 1000 | 0.1400 | 0.0600 |
-| 5000 | 0.5200 | 0.5400 |
-| 10000 | 1.1600 | 1.1000 |
-| 50000 | 6.7000 | 7.7400 |
-| 100000 | 13.3200 | 17.4600 |
-| 500000 | 176.9800 | 134.9600 |
-| 1000000 | 444.6800 | 300.4200 |
+| 100 | 0.0000 | 0.0800 |
+| 200 | 0.0000 | 0.0600 |
+| 400 | 0.0000 | 0.0800 |
+| 600 | 0.0600 | 0.1000 |
+| 800 | 0.0200 | 0.1200 |
+| 1000 | 0.0200 | 0.2000 |
 
-*Keterangan: Nilai diisi berdasarkan hasil benchmark aktual.*
+*Skenario Random*
 
-### Grafik Perbandingan Running Time
+| Jumlah Data | Insertion Sort (ms) | Merge Sort (ms) |
+|---:|---:|---:|
+| 100 | 0.0200 | 0.0200 |
+| 200 | 0.2600 | 0.0400 |
+| 400 | 0.6800 | 0.0800 |
+| 600 | 1.3000 | 0.1200 |
+| 800 | 2.1000 | 0.2000 |
+| 1000 | 3.2800 | 0.2200 |
 
-Masukkan grafik hasil pengukuran dari Excel atau Google Sheets.
+*Skenario Reverse Sorted*
 
-![Grafik Running Time](docsGraphic/docs/grafik-running-time.png)
+| Jumlah Data | Insertion Sort (ms) | Merge Sort (ms) |
+|---:|---:|---:|
+| 100 | 0.1000 | 0.0000 |
+| 200 | 0.3400 | 0.0600 |
+| 400 | 1.0600 | 0.0600 |
+| 600 | 2.4200 | 0.0800 |
+| 800 | 4.5400 | 0.1600 |
+| 1000 | 6.6600 | 0.1800 |
 
-**Keterangan grafik:**
-- Sumbu X menunjukkan jumlah data yang diurutkan (n).
-- Sumbu Y menunjukkan waktu eksekusi dalam milidetik.
-- Garis pertama menunjukkan Merge Sort Rekursif.
-- Garis kedua menunjukkan Merge Sort Iteratif.
+## 11. Grafik Perbandingan Running Time
 
----
+Grafik digunakan untuk memperlihatkan hubungan antara ukuran data dan waktu eksekusi kedua algoritma.
 
-## 8. Tabel Kelas Kompleksitas
+Grafik dibuat berdasarkan tiga skenario pengujian:
 
-### A. Analisis Merge Sort Rekursif
+1. Grafik Nearly Sorted.
+2. Grafik Random.
+3. Grafik Reverse Sorted.
 
-Persamaan rekurensi:
+Sumbu X menunjukkan jumlah data, sedangkan sumbu Y menunjukkan waktu eksekusi dalam milidetik.
 
-T(n) = 2T(n/2) + O(n)
+*Hasil Grafik Nearly Sorted*
 
-Menggunakan Master Theorem:
+![Grafik Nearly Sorted](docsGraphic/docs/NearlySort.PNG)
 
-- a = 2
-- b = 2
-- f(n) = O(n)
+*Hasil Grafik Random*
 
-Perhitungan:
+![Grafik Random](docsGraphic/docs/Random.PNG)
 
-n^(log₂ 2) = n
+*Hasil Grafik Reverse Sorted*
 
-Karena f(n) = Θ(n), maka:
+![Grafik Reverse Sorted](docsGraphic/docs/ReverseSort.PNG)
 
-T(n) = Θ(n log n)
+Ganti gambar di atas dengan grafik hasil pengujian aplikasi.
 
-### B. Analisis Merge Sort Iteratif
+## 12. Analisis Kompleksitas Algoritma
 
-Pada setiap tahap penggabungan, seluruh elemen diproses dengan kompleksitas O(n).
-
-Jumlah tahapan penggabungan:
-
-k = ceil(log₂ n)
-
-Sehingga:
-
-T(n) = O(n) × O(log n)
-
-T(n) = Θ(n log n)
-
-### C. Tabel Perbandingan Kelas Kompleksitas
-
-| Algoritma | T(n) | Best Case | Average Case | Worst Case |
-|---|---|---|---|---|
-| Merge Sort Rekursif | 2T(n/2) + O(n) | O(n log n) | O(n log n) | O(n log n) |
-| Merge Sort Iteratif | O(n) × O(log n) | O(n log n) | O(n log n) | O(n log n) |
-
-### D. Kompleksitas Ruang
-
-| Algoritma | Auxiliary Space | Keterangan |
+| Aspek | Insertion Sort | Merge Sort |
 |---|---|---|
-| Rekursif | O(n) + O(log n) | Array sementara dan call stack |
-| Iteratif | O(n) | Array sementara tanpa call stack rekursif |
+| Metode | Iteratif | Rekursif |
+| Best Case | O(n) | O(n log n) |
+| Average Case | O(n²) | O(n log n) |
+| Worst Case | O(n²) | O(n log n) |
+| Kompleksitas Ruang | O(1) | O(n) |
+| Cocok untuk | Data kecil dan hampir terurut | Data besar dan pengurutan dari awal |
 
----
+### Analisis
 
-## 9. Analisis Perbandingan Teori dan Hasil Percobaan
+Insertion Sort memiliki keunggulan pada data yang sudah hampir terurut karena hanya membutuhkan sedikit pergeseran elemen. Namun, ketika data berukuran besar dan memiliki urutan yang acak atau terbalik, jumlah perbandingan dan pergeseran dapat meningkat secara signifikan.
 
-### Analisis Teori
+Sebaliknya, Merge Sort memiliki kompleksitas waktu O(n log n) pada berbagai kondisi data. Hal tersebut membuat Merge Sort lebih sesuai untuk pengurutan data berukuran besar dari awal.
 
-Berdasarkan perhitungan kompleksitas, Merge Sort Rekursif dan Iteratif memiliki kompleksitas waktu yang sama, yaitu O(n log n).
+## 13. Mini Architecture Decision Record (ADR)
 
-Hal tersebut disebabkan kedua pendekatan melakukan penggabungan elemen dalam beberapa tahapan, dengan setiap tahapan membutuhkan waktu linear terhadap jumlah elemen.
+### ADR-001: Pemilihan Algoritma Pengurutan Berdasarkan Kondisi Data
 
-Perbedaan utama terletak pada mekanisme implementasi. Pendekatan rekursif menggunakan pemanggilan fungsi untuk membagi data, sedangkan pendekatan iteratif menggunakan perulangan untuk mengatur proses penggabungan.
+*Status:* Diterima
 
-### Analisis Hasil Percobaan
+*Konteks*
 
-Berdasarkan hasil benchmark, dilakukan pengamatan terhadap perubahan running time seiring bertambahnya jumlah data.
+Aplikasi membutuhkan mekanisme pengurutan data penjualan video game berdasarkan Global_Sales. Data dapat bertambah seiring waktu, sehingga proses pengurutan dapat dilakukan terhadap data baru maupun seluruh data yang tersedia.
 
-Analisis yang dilakukan meliputi:
+*Keputusan*
 
-1. Perubahan running time ketika ukuran input meningkat.
-2. Perbandingan waktu eksekusi antara versi rekursif dan iteratif.
-3. Pengaruh overhead pemanggilan fungsi rekursif terhadap performa.
-4. Kesesuaian hasil eksperimen dengan kompleksitas teoritis O(n log n).
+Menggunakan dua algoritma, yaitu Insertion Sort dan Merge Sort, dengan penerapan Strategy Pattern agar pengguna dapat memilih algoritma sesuai kebutuhan.
 
-### Perbandingan Teori dan Eksperimen
+*Alasan Pemilihan*
 
-Secara teoritis, kedua algoritma memiliki pertumbuhan kompleksitas waktu yang sama. Oleh karena itu, ketika jumlah input meningkat, keduanya diperkirakan menunjukkan pola pertumbuhan waktu yang relatif serupa.
+Insertion Sort lebih menguntungkan ketika:
 
-Namun, hasil pengukuran running time dapat berbeda karena dipengaruhi oleh overhead pemanggilan fungsi, pengelolaan memori, optimasi JVM, serta kondisi perangkat saat pengujian.
+- Jumlah data relatif kecil.
+- Data sudah hampir terurut.
+- Sistem hanya menerima sedikit data baru.
+- Pengurutan ulang dilakukan pada data yang mengalami perubahan kecil.
 
-### Kesimpulan Perbandingan
+Merge Sort lebih menguntungkan ketika:
 
-Berdasarkan teori, kedua algoritma memiliki kompleksitas waktu O(n log n), sehingga tidak terdapat perbedaan kelas kompleksitas di antara keduanya.
+- Jumlah data relatif besar.
+- Data memiliki urutan acak.
+- Seluruh data perlu diurutkan kembali dari awal.
+- Dibutuhkan kompleksitas waktu yang lebih konsisten.
 
-Versi yang lebih cepat ditentukan berdasarkan hasil pengukuran running time aktual. Pendekatan iteratif tidak membutuhkan call stack rekursif, sedangkan pendekatan rekursif memiliki struktur pembagian yang lebih langsung dan mudah dipahami.
+*Konsekuensi*
 
-*Catatan: Kesimpulan mengenai algoritma yang lebih cepat harus disesuaikan dengan data benchmark yang diperoleh, bukan berdasarkan asumsi.*
+Penggunaan dua algoritma membuat aplikasi lebih fleksibel. Namun, aplikasi perlu menyediakan mekanisme pemilihan strategi dan pengujian performa untuk menentukan algoritma yang lebih sesuai berdasarkan kondisi data.
 
----
+## 14. Kesimpulan
 
-## 10. Referensi
+Berdasarkan implementasi dan pengujian yang dilakukan, proyek ini bertujuan membandingkan algoritma Insertion Sort dan Merge Sort dalam mengurutkan data penjualan video game berdasarkan Global_Sales.
 
-1. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to Algorithms* (4th ed.). MIT Press.
+Insertion Sort memiliki keunggulan pada data berukuran kecil atau hampir terurut, sedangkan Merge Sort lebih sesuai untuk pengurutan data berukuran besar karena memiliki kompleksitas waktu O(n log n).
 
-2. Sedgewick, R., & Wayne, K. (2011). *Algorithms* (4th ed.). Addison-Wesley Professional.
+Penerapan Strategy Pattern memungkinkan kedua algoritma digunakan secara bergantian tanpa mengubah kode utama aplikasi. Dengan demikian, pemilihan algoritma dapat disesuaikan dengan kondisi data dan kebutuhan pengurutan.
 
-3. Oracle. *Java Documentation – Arrays and System.nanoTime()*. https://docs.oracle.com/en/java/
+## 15. Referensi
 
-4. GeeksforGeeks. *Merge Sort Algorithm*. https://www.geeksforgeeks.org/dsa/merge-sort/
+1. Kaggle. (n.d.). Video Game Sales. https://www.kaggle.com/datasets/gregorut/videogamesales
+2. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2009). Introduction to Algorithms (3rd ed.). MIT Press.
+3. Sedgewick, R., & Wayne, K. (2011). Algorithms (4th ed.). Addison-Wesley.
+4. Refactoring Guru. (n.d.). Strategy Design Pattern. https://refactoring.guru/design-patterns/strategy
+5. MDN Web Docs. (n.d.). JavaScript. https://developer.mozilla.org/en-US/docs/Web/JavaScript
 
----
+## 16. Lisensi
 
-## Lisensi
+Proyek ini dibuat untuk memenuhi tugas mata kuliah yang berkaitan dengan analisis algoritma dan penerapan design pattern.
 
-Project ini dibuat untuk memenuhi tugas praktikum mata kuliah Struktur Data dan Algoritma. Seluruh implementasi dibuat menggunakan bahasa pemrograman Java sebagai media pembelajaran dan analisis algoritma.
+Dataset yang digunakan berasal dari Kaggle dan mengikuti ketentuan penggunaan yang berlaku pada sumber dataset tersebut.
